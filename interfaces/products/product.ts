@@ -18,6 +18,7 @@ export interface ProductDTO {
   condition: string
   additionalInformation: string
   discount: string
+  quantity: number 
 }
 
 export interface ProductDAO extends ProductDTO {

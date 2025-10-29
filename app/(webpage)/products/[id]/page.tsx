@@ -4,35 +4,45 @@ import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import { getProductByIdService } from "@/libs/products/productService"
 import { ProductDAO } from "@/interfaces/products/product"
+import { useCartStore } from "@/store/cartStore"
+import CartButtonComponent from "@/components/atoms/ButtonComponent"
 
 export default function ProductDetailPage() {
-  const { id } = useParams()
+
+  const params = useParams()
+  const rawId = params?.id
+  const idString = Array.isArray(rawId) ? rawId[0] : rawId
+  
   const [product, setProduct] = useState<ProductDAO | null>(null)
   const [loading, setLoading] = useState(true)
   const [selectedImage, setSelectedImage] = useState<string | null>(null)
+  const [amount, setAmount] = useState<number>(1)
+
+  const addProductAndUpdateStock = useCartStore(
+    (state) => state.addProductAndUpdateStock
+  )
 
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        if (id) {
-          const data = await getProductByIdService(id)
+        if (!idString) return
+
+        const data = await getProductByIdService(idString)
           setProduct(data)
-          setSelectedImage(data.image) // primera imagen como predeterminada
-        }
+          setSelectedImage(data.image)
+        
       } catch (error) {
         console.error("Error al cargar producto:", error)
       } finally {
         setLoading(false)
       }
     }
-
     fetchProduct()
-  }, [id])
+  }, [idString])
 
   if (loading) return <p className="text-center mt-10">Cargando producto...</p>
   if (!product) return <p className="text-center mt-10">Producto no encontrado</p>
 
-  // Lista de imágenes disponibles
   const images = [
     product.image,
     product.imageTwo,
@@ -41,18 +51,24 @@ export default function ProductDetailPage() {
     product.imageFive,
   ].filter(Boolean) as string[]
 
+  const maxAllowed = Math.min(product.quantity)
+
+  const handleAmountChange = (value: string) => {
+    const num = Number(value)
+    if (isNaN(num)) return
+    const safe = Math.max(1, Math.min(num, maxAllowed))
+    setAmount(safe)
+  }
+
   return (
     <div className="max-w-6xl mx-auto mt-10 p-4 grid grid-cols-1 md:grid-cols-2 gap-8">
-      {/* Columna izquierda → galería */}
+      {/* Galería */}
       <div>
-        {/* Imagen principal */}
         <img
           src={selectedImage ?? product.image}
           alt={product.name}
           className="w-full h-[450px] object-contain border rounded-lg mb-4"
         />
-
-        {/* Miniaturas */}
         <div className="flex gap-2">
           {images.map((img, index) => (
             <img
@@ -68,7 +84,7 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      {/* Columna derecha → detalles */}
+      {/* Detalles */}
       <div>
         <h1 className="text-2xl font-bold text-gray-800">{product.name}</h1>
         <p className="text-gray-500 mt-1">{product.brand}</p>
@@ -84,11 +100,39 @@ export default function ProductDetailPage() {
           )}
         </div>
 
-        <button className="mt-6 w-full bg-gray-800 text-white py-3 rounded-lg font-medium hover:bg-gray-900 transition">
-          Agregar al Carro
-        </button>
+        <div className="flex items-center mt-4">
+          <span className="text-sm font-semibold text-gray-500">
+            Cantidad disponible: {product.quantity}
+          </span>
+        </div>
 
-        {/* Sección de especificaciones */}
+        {/* Input cantidad */}
+        <div className="flex items-center mt-4 gap-3">
+          <label htmlFor="amount" className="text-sm font-medium text-gray-700">
+            Cantidad:
+          </label>
+          <input
+            id="amount"
+            type="number"
+            min={1}
+            max={maxAllowed}
+            value={amount}
+            onChange={(e) => handleAmountChange(e.target.value)}
+            className="w-20 border border-gray-300 rounded p-1 text-center"
+          />
+          <span className="text-xs text-gray-500">(máx {maxAllowed})</span>
+        </div>
+
+        {/* Botón agregar */}
+        <CartButtonComponent
+            product={product}
+            amount={amount}
+            maxAllowed={maxAllowed}
+            addProductAndUpdateStock={addProductAndUpdateStock}
+            setProduct={setProduct}
+            className="mt-6 w-full bg-gray-800 text-white py-3 rounded-lg font-medium hover:bg-gray-900 transition"
+          />
+
         <div className="mt-8">
           <h2 className="text-lg font-semibold text-gray-800 mb-2">
             Especificaciones principales

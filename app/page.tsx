@@ -12,6 +12,17 @@ import Footer from "@/components/organisms/Footer";
 
 export default function Home() {
   return (
-    <><LinioMainCarrousel /><CategoriesLinio /> <LastSeen /> <DiscountsTeconology /> <DontMissIt /> <RenewYourHome /> <DownCategories /> <FollowUs />  <CreditsLinio /> <Footer  /> </>
+    <>
+      <LinioMainCarrousel />
+      <CategoriesLinio /> 
+      <LastSeen /> 
+      <DiscountsTeconology /> 
+      <DontMissIt /> 
+      <RenewYourHome /> 
+      <DownCategories /> 
+      <FollowUs />  
+      <CreditsLinio /> 
+      <Footer  /> 
+    </>
   );
 }

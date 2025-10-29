@@ -1,8 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react';
 
-
-
 const Categories = () => {
   return (
     <div className="w-full max-w-[980px] mx-auto text-center mt-28">

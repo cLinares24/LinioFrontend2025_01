@@ -1,12 +1,16 @@
 "use client";
-
 import AmazonLogin from '@/app/(webpage)/login/page';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useAuth } from '@/app/(webpage)/context/AuthContext';
 
 export default function HeaderComponent() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [currentView, setCurrentView] = useState('header');
   const [isOpen, setIsOpen] = useState(false);
+  // const [user, setUser] = useState<string | null>(null)
+  const { user } = useAuth();
+
   const categories = {
     "Tecnología": {
       "Celulares y teléfonos": ["Smartphones", "Smartwatches", "Accesorios", "Carcasas", "Cargadores y cables"],
@@ -55,7 +59,7 @@ export default function HeaderComponent() {
       "Accesorios mujer": ["Carteras y Bolsos", "Cinturones", "Gafas", "Joyas", "Relojes"],
       "Maletas de viaje": [""],
       "Moda hombre": ["Buzos", "Camisas y Camisetas", "Chaquetas y abrigos", "Jeans y pantalones", "Pantalonetas de Baño", "Ropa deportiva", "Sacos"],
-      
+
     }
   };
   const [activeCategory, setActiveCategory] = useState<keyof typeof categories>("Tecnología");
@@ -65,6 +69,36 @@ export default function HeaderComponent() {
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase()
       .replace(/\s+/g, "-");
+
+  const [cartCount, setCartCount] = useState(0)
+
+  // useEffect(() => {
+  //   const storedUser = localStorage.getItem("user");
+  //   if (storedUser) setUser(storedUser)
+  // }, []);
+
+  useEffect(() => {
+    // Leer el carrito desde localStorage
+    const storedCart = localStorage.getItem("cartProducts")
+
+    if (storedCart) {
+      try {
+        const parsedCart = JSON.parse(storedCart)
+        if (Array.isArray(parsedCart)) {
+          setCartCount(parsedCart.length)
+        } else {
+          setCartCount(0)
+        }
+      } catch (error) {
+        console.error("Error al parsear el carrito:", error)
+        setCartCount(0)
+      }
+    } else {
+      setCartCount(0)
+    }
+  }, [])
+
+
 
   if (currentView === 'login') {
     return <AmazonLogin />;
@@ -96,13 +130,16 @@ export default function HeaderComponent() {
         <div className=" flex items-center h-18 px-4">
 
           {/* Logo */}
-          <div className="mr-15">
-            <img
-              src="https://images.falabella.com/v3/assets/blt088e6fffbba20f16/bltf580cd4c16460848/64feccbe1d03ade334df3b16/linio.svg"
-              alt="Linio"
-              className="h-10"
-            />
-          </div>
+          <Link href="/">
+            <div className="mr-15 cursor-pointer">
+
+              <img
+                src="https://images.falabella.com/v3/assets/blt088e6fffbba20f16/bltf580cd4c16460848/64feccbe1d03ade334df3b16/linio.svg"
+                alt="Linio"
+                className="h-16"
+              />
+            </div>
+          </Link>
 
           {/* Categorías */}
 
@@ -211,11 +248,36 @@ export default function HeaderComponent() {
                   href="#"
                   className="flex flex-col leading-tight hover:underline"
                 >
+                  {/* <span className="font-bold leading-[16px] text-[19px] text-white no-underline mt-[5px] font-semibold">
+                    Hola,
+                  </span>
+                  <span className="flex items-center mb-2 gap-1 font-bold leading-[16px] font-black text-[19px] text-white no-underline mt-[5px]">
+                    Inicia sesión */}
+                  {/* <span className="font-bold leading-[16px] text-[19px] text-white no-underline mt-[5px] font-semibold">
+                    Hola,
+                  </span>
+                  <span className="flex items-center mb-2 gap-1 font-bold leading-[16px] font-black text-[19px] text-white no-underline mt-[5px]">
+                    {user ? user : "Inicia sesión"}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="w-4 h-4"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </span> */}
                   <span className="font-bold leading-[16px] text-[19px] text-white no-underline mt-[5px] font-semibold">
                     Hola,
                   </span>
                   <span className="flex items-center mb-2 gap-1 font-bold leading-[16px] font-black text-[19px] text-white no-underline mt-[5px]">
-                    Inicia sesión
+                    {user ? user : "Inicia sesión"}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       className="w-4 h-4"
@@ -231,6 +293,7 @@ export default function HeaderComponent() {
                       />
                     </svg>
                   </span>
+
                 </a>
 
                 {/* Menú desplegable */}
@@ -290,7 +353,10 @@ export default function HeaderComponent() {
               {/* Separador */}
               <span className="border-r border-white/50 h-14"></span>
               {/* Mis compras */}
-              <a href="#" className="flex flex-col leading-tight hover:underline">
+              <a href="#" className="flex flex-col leading-tight hover:underline" onClick={() => {
+                setIsMenuOpen(false);
+                setCurrentView("login");
+              }}>
                 <span className="font-bold leading-[16px] text-[19px] text-white no-underline mt-[5px] font-semibold">Mis</span>
                 <span className="flex items-center mb-2 font-bold leading-[16px] font-black text-[19px] text-white no-underline mt-[3px]">
                   compras
@@ -307,12 +373,25 @@ export default function HeaderComponent() {
               {/* Separador */}
               <span className="border-r border-white/50 h-14"></span>
               {/* Carrito con badge */}
-              <a href="#" className="relative">
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.182 1.625.707 1.625H18m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+              <Link href="/cart" className="relative">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-8 w-8"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.182 1.625.707 1.625H18m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
                 </svg>
-                <span className="absolute -top-1 -right-2 bg-[#3b4552] text-white text-xs font-bold rounded-full w-[18px] h-[18px] flex items-center justify-center">0</span>
-              </a>
+                <span className="absolute -top-1 -right-2 bg-[#3b4552] text-white text-xs font-bold rounded-full w-[18px] h-[18px] flex items-center justify-center">
+                  {cartCount}
+                </span>
+              </Link>
             </div>
           </nav>
         </div>

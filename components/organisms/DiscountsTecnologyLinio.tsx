@@ -1,67 +1,16 @@
 'use client'
-import { useEffect, useRef, useState } from 'react';
-import { getProductsService } from '@/libs/products/productService';
-import { ProductDAO } from '@/interfaces/products/product';
+import { useProducts } from '@/app/(webpage)/hooks/products/useProducts';
 import Link from 'next/link';
 
-// const products = [
-//   {
-//     image: 'https://media.falabella.com/falabellaCO/119528256_01/w=276,h=276',
-//     brand: 'ADATA',
-//     name: 'Disco duro adata externo hd330 1 tb antigolpes azul usb 3.1',
-//     originalPrice: '$351.900',
-//     discountedPrice: '$404.700',
-//     rating: 4.5,
-//   },
-//   {
-//     image: 'https://media.falabella.com/falabellaCO/118426155_01/w=276,h=276',
-//     brand: 'ONE PIXEL',
-//     name: 'Tablet para Niños Krono Kids 2GB Ram 16 GB Azul',
-//     originalPrice: '$269.900',
-//     discountedPrice: '$299.900',
-//     rating: 5,
-//   },
-//   {
-//     image: 'https://media.falabella.com/falabellaCO/119682039_01/w=276,h=276',
-//     brand: 'CREATIVE LABS',
-//     name: 'Camara Web Creative LIVE CAM SYNC 1080P V2 Webcam USB',
-//     originalPrice: '$149.900',
-//     discountedPrice: '$250.000',
-//     discount: '-40%',
-//     rating: 4.2,
-//   },
-//   {
-//     image: 'https://media.falabella.com/falabellaCO/119470212_01/w=276,h=276',
-//     brand: 'B BRAX&STERN',
-//     name: 'Radio Carro Android WIFI GPS Bluetooth Pantalla 7" 2 Din Brax&Stern',
-//     originalPrice: '$249.900',
-//     discountedPrice: '$399.000',
-//     discount: '-37%',
-//     rating: 4.7,
-//   },
-// ];
-
 const DiscountsTeconology = () => {
-const [products, setProducts] = useState<ProductDAO[]>([])
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const data = await getProductsService()
-        setProducts(data)
-      } catch (error) {
-        console.error("Error al cargar productos:", error)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchProducts()
-  }, [])
-
+  const { products, loading, error } = useProducts()
+  
   if (loading) {
     return <p className="text-center mt-10">Cargando productos...</p>
+  }
+
+  if (error) {
+    return <p className="text-center mt-10 text-red-600">Error al cargar productos</p>
   }
   return (
     <div className="w-full max-w-[1200px] mx-auto mt-10 p-4">
@@ -83,9 +32,7 @@ const [products, setProducts] = useState<ProductDAO[]>([])
 
             {/* Contenido */}
             <div className="p-3 w-full">
-              <p className="text-xs text-gray-500 font-medium">
-                {product.brand}
-              </p>
+              <p className="text-xs text-gray-500 font-medium">{product.brand}</p>
               <p className="text-sm font-semibold text-gray-800 line-clamp-2 mt-1">
                 {product.name}
               </p>
@@ -104,13 +51,12 @@ const [products, setProducts] = useState<ProductDAO[]>([])
               </p>
             </div>
 
-            {/* Botón que aparece al hacer hover */}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 w-[90%] hidden group-hover:flex justify-center">
               <Link href={`/products/${product.id_product}`}>
-                  <button className="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-900 transition">
-                    Ver producto
-                  </button>
-                </Link>
+                <button className="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-900 transition">
+                  Ver producto
+                </button>
+              </Link>
             </div>
           </div>
         ))}
@@ -119,4 +65,4 @@ const [products, setProducts] = useState<ProductDAO[]>([])
   )
 }
 
-export default DiscountsTeconology;
+export default DiscountsTeconology
